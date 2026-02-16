@@ -66,8 +66,7 @@ from typing import (
     overload,
 )
 
-sys.path.extend(((vendor_path := os.path.join(os.path.dirname(os.path.dirname(__file__)), 'setuptools', '_vendor')) not in sys.path) * [vendor_path])  # fmt: skip
-# workaround for #4476
+# workaround for pypa/setuptools#4476
 sys.modules.pop('backports', None)
 
 # capture these to bypass sandboxing
@@ -96,9 +95,11 @@ if TYPE_CHECKING:
     from typing_extensions import Self, TypeAlias
 
 warnings.warn(
-    "pkg_resources is deprecated as an API. "
-    "See https://setuptools.pypa.io/en/latest/pkg_resources.html",
-    DeprecationWarning,
+    "pkg_resources is an obsolete package and should not be used. "
+    "It was removed in Setuptools v82.0.0 and is retained under "
+    "https://github.com/pypa/pkg_resources just for archival purposes. "
+    "The project is not actively maintained and newer code MUST not use it.",
+    UserWarning,
     stacklevel=2,
 )
 
@@ -128,7 +129,9 @@ class _ZipLoaderModule(Protocol):
     __loader__: zipimport.zipimporter
 
 
-_PEP440_FALLBACK = re.compile(r"^v?(?P<safe>(?:[0-9]+!)?[0-9]+(?:\.[0-9]+)*)", re.I)
+_PEP440_FALLBACK = re.compile(
+    r"^v?(?P<safe>(?:[0-9]+!)?[0-9]+(?:\.[0-9]+)*)", re.IGNORECASE
+)
 
 
 class PEP440Warning(RuntimeWarning):
